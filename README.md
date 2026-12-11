@@ -1,0 +1,55 @@
+# 护栏
+
+把文档排版、约定式提交和仓库卫生规则装进Git仓库。提交前hook运行全部检查，提交信息hook校验标题。
+
+## 安装
+
+```bash
+./install.sh /path/to/your-repo
+```
+
+[install.sh](install.sh)复制通用的提交与文档检查及[.githooks](.githooks)，缺失时写入[.markdownlint.json](.markdownlint.json)，设置`core.hooksPath`，然后运行全部检查。默认不覆盖目标仓库的已有文件内容。`--force`覆盖模板管理的文件。安装器自测与模板仓库自身的卫生规则不会复制到目标仓库：卫生规则只约束模板自身，忽略规则由各仓库自己定。
+
+检查失败会返回非零状态，但已复制的文件和hook配置会保留。
+
+`core.hooksPath`只写在本机的`.git/config`，不随仓库走。别人克隆后钩子不会自动生效，在克隆里跑一次`git config core.hooksPath .githooks`即可：`.githooks`随仓库来，只差这一句设置；对所有人始终生效的关口只有CI。
+
+## 用法
+
+下游清单不随仓库走，它被[.gitignore](.gitignore)忽略，所以克隆后要自己建一份，改了也不用提交。每行一个仓库路径，`#`开头的是注释，相对路径按本仓库根目录解析。
+
+```bash
+printf '%s\n' ../my-repo /srv/other-repo >downstreams.txt
+bash sync.sh
+```
+
+[sync.sh](sync.sh)对清单里的每个仓库跑一遍`install.sh --force`，覆盖模板管理的文件，逐个输出ok、FAIL或skip，最后汇总成功、失败与跳过数，有失败时退出码非零。目录不存在的条目只算跳过。
+
+清单也可以放在别处：`bash sync.sh /path/to/list.txt`。
+
+## 索引
+
+[checks/run.sh](checks/run.sh)依次运行每个`checks/<area>/run.sh`，汇总其`# summary pass=N fail=N`行。缺少汇总行也算失败。
+
+| 路径 | 说明 |
+| --- | --- |
+| [checks/commit](checks/commit) | 校验提交标题，拒绝正文，测试commit-msg hook |
+| [checks/docs](checks/docs) | 运行markdownlint与[checks/docs/lint.py](checks/docs/lint.py) |
+| [checks/hygiene](checks/hygiene) | 仅检查模板仓库，拒绝已跟踪的冗余文档、日志、产物、临时文件与非产品工具 |
+| [checks/install](checks/install) | 在临时Git仓库中测试安装器，不复制到目标仓库 |
+
+[.githooks/pre-commit](.githooks/pre-commit)调用总入口。[.githooks/commit-msg](.githooks/commit-msg)调用[checks/commit/validate.sh](checks/commit/validate.sh)。文档规则与自检位于同一目录，提交规则的解析与测试也位于同一目录。
+
+## 验证
+
+```bash
+bash checks/run.sh
+```
+
+新增检查时创建`checks/<area>/run.sh`，输出规定格式的汇总行，并以失败数决定退出状态。总入口与提交前hook会自动发现它。
+
+[checks/hygiene/run.sh](checks/hygiene/run.sh)检查Git索引，因此进入暂存区的冗余文档、日志、产物、临时文件与非产品工具都会被拒绝。
+
+## 许可
+
+MIT，见[LICENSE](LICENSE)。

@@ -1,0 +1,24 @@
+# AGENTS
+
+- 修改后运行`bash checks/run.sh`，最后一行汇总结果
+- 新检查放入`checks/<area>/run.sh`，总入口与提交前hook自动发现
+- 所有仓库的提交标题遵循[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)，只写一行标题，不写正文或脚注
+- 破坏性变更在类型或范围后添加`!`，不要使用`BREAKING CHANGE`脚注
+- 不使用`--no-verify`绕过检查
+- 不虚构变更、版本、日期或兼容性结论
+- 存在`CHANGELOG.md`时遵循[Keep a Changelog](https://keepachangelog.com/en/1.1.0/)的结构
+- 未发布Releases的仓库不要创建`CHANGELOG.md`
+- 值得记录的变更写入`Unreleased`，分类只使用`Added`、`Changed`、`Deprecated`、`Removed`、`Fixed`和`Security`
+- 按实际用户影响选择分类，从用户角度描述变更，不直接复制提交标题，不创建空分类
+- 发布说明的变更分类同样只使用上述六类，安装与升级说明写成提示段，不新建分类
+- 发布说明正文使用中文，分类标题保留规范英文
+- `Unreleased`位于所有版本之前，最新发布版本排在最前
+- 普通提交只把值得记录的变更写入`Unreleased`，不更新版本号
+- 仅在用户明确要求发布时整理发布版本，创建标签或发布前再次确认
+- 发布前检查上一版本以来的变更，新建`[X.Y.Z] - YYYY-MM-DD`章节并保留`Unreleased`
+- 发布提交标题使用`chore(release): x.y.z`，对应Git标签指向该提交
+- 版本号遵循[SemVer](https://semver.org/)，Git标签使用`vX.Y.Z`
+- 初始开发版本从`0.1.0`开始
+- `0.x`阶段的破坏性变更与`feat`递增次版本，`fix`递增修订版本
+- 从`1.0.0`开始，破坏性变更递增主版本，`feat`递增次版本，`fix`递增修订版本
+- `docs`、`chore`等类型不单独触发版本递增

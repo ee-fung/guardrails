@@ -30,6 +30,13 @@ else
     fail=$((fail + 1))
 fi
 
+pycache=$(find "$ROOT" -path "$ROOT/.git" -prune -o \( -type d -name __pycache__ -o -type f -name '*.pyc' \) -print -quit)
+if [ -n "$pycache" ]; then
+    fail=$((fail + 1)); printf 'FAIL: Python 字节码缓存 %s\n' "${pycache#"$ROOT"/}"
+else
+    pass=$((pass + 1)); printf 'ok: 没有 Python 字节码缓存\n'
+fi
+
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 fixture="$tmp/fixture"

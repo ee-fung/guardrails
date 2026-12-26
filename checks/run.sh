@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -u
+export PYTHONDONTWRITEBYTECODE=1
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 status=0 pass=0 fail=0 skip=0 errors=0

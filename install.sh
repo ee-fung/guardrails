@@ -32,7 +32,7 @@ install_file() {
 while IFS= read -r src; do
     install_file "${src#"$here"/}"
 done < <({
-    find "$here/checks" \( -path "$here/checks/install" -o -path "$here/checks/hygiene" \) \
+    find "$here/checks" \( -path "$here/checks/install" -o -path "$here/checks/hygiene" -o -name __pycache__ \) \
         -prune -o -type f -print
     find "$here/.githooks" -type f
 } | sort)

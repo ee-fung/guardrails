@@ -14,14 +14,14 @@
 
 ## 用法
 
-下游清单不随仓库提交，[.gitignore](.gitignore)忽略它，所以克隆后要自己建一份，改了也不用提交。每行一个仓库路径，`#`开头的是注释，相对路径按本仓库根目录解析。
+下游清单不随仓库提交，[.gitignore](.gitignore)忽略它，克隆后要自己建一份。每行一个仓库路径，`#`开头的是注释，相对路径按本仓库根目录解析。
 
 ```bash
 printf '%s\n' ../my-repo /srv/other-repo >downstreams.txt
 bash sync.sh
 ```
 
-[sync.sh](sync.sh)对清单里的每个仓库跑一遍`install.sh --force`，覆盖模板管理的文件，使下游[AGENTS.md](AGENTS.md)与模板一致，逐个输出ok、FAIL或skip，最后汇总成功、失败与跳过数，有失败时退出码非零。目录不存在的条目只算跳过。
+[sync.sh](sync.sh)对清单里的每个仓库跑一遍`install.sh --force`，覆盖模板管理的文件，使下游[AGENTS.md](AGENTS.md)与模板一致。它逐个输出ok、FAIL或skip，最后汇总成功、失败与跳过数，有失败时退出码非零。目录不存在的条目只算跳过。
 
 清单也可以放在别处：`bash sync.sh /path/to/list.txt`。
 
@@ -38,7 +38,7 @@ bash sync.sh
 | [checks/install](checks/install) | 在临时Git仓库中测试安装器，不复制到目标仓库 |
 | [checks/release](checks/release) | 校验本地发布标签的SemVer格式及对应提交标题 |
 
-[.githooks/pre-commit](.githooks/pre-commit)调用总入口。[.githooks/commit-msg](.githooks/commit-msg)调用[checks/commit/validate.sh](checks/commit/validate.sh)。文档规则与自检位于同一目录，提交规则的解析与测试也位于同一目录。
+[.githooks/pre-commit](.githooks/pre-commit)调用总入口。[.githooks/commit-msg](.githooks/commit-msg)调用[checks/commit/validate.sh](checks/commit/validate.sh)。文档规则与自检放在[checks/docs](checks/docs)，提交规则的解析与测试放在[checks/commit](checks/commit)。
 
 ## 验证
 

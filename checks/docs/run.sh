@@ -69,6 +69,12 @@ printf '# Changelog\n\nAll notable changes to this project will be documented in
 printf '# 自检\n\nThis ordinary paragraph intentionally has no ending punctuation\n' > "$tmp/ordinary.md"
 
 expect_docs '标准英文 CHANGELOG 与引用定义放过' pass "$tmp/CHANGELOG.md"
+printf '# Changelog\n\n<!-- markdownlint-disable MD024 -->\n\n## [Unreleased]\n' > "$tmp/CHANGELOG.md"
+expect_docs 'CHANGELOG 的 HTML 注释放过' pass "$tmp/CHANGELOG.md"
+printf '# Changelog\n\n## [Unreleased]\n\n### Added\n\n- 支持Rust功能\n' > "$tmp/CHANGELOG.md"
+expect_docs '规范中文 CHANGELOG 放过' pass "$tmp/CHANGELOG.md"
+printf '# Changelog\n\n## [Unreleased]\n\n### Added\n\n- 支持 Rust 功能。\n' > "$tmp/CHANGELOG.md"
+expect_docs '中文 CHANGELOG 仍受文档检查' fail "$tmp/CHANGELOG.md"
 expect_docs '普通文档的无效段落仍被拦下' fail "$tmp/ordinary.md"
 expect_docs '裸网址被拦下' fail "$tmp/bare.md"
 expect_docs '包成链接的网址放过' pass "$tmp/linked.md"

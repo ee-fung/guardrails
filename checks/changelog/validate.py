@@ -19,6 +19,11 @@ RELEASE_RE = re.compile(
 CATEGORY_RE = re.compile(
     r"^### (?:Added|Changed|Deprecated|Removed|Fixed|Security)$"
 )
+PREAMBLE = (
+    "All notable changes to this project will be documented in this file.",
+    "The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), "
+    "and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).",
+)
 H1_RE = re.compile(r"^#(?!#)")
 H2_RE = re.compile(r"^##(?!#)")
 H3_RE = re.compile(r"^###(?!#)")
@@ -108,6 +113,14 @@ def validate(text):
         errors.append("expected exactly one H2: ## [Unreleased]")
     if not h2s or h2s[0][1] != "## [Unreleased]":
         errors.append("## [Unreleased] must be the first H2 section")
+    if len(h1s) == 1 and h2s:
+        preamble = tuple(
+            line.strip()
+            for line in lines[h1s[0]:h2s[0][0] - 1]
+            if line.strip()
+        )
+        if preamble != PREAMBLE:
+            errors.append("changelog preamble below H1 does not match the standard text")
 
     for (previous_line, previous), (number, version) in zip(releases, releases[1:]):
         if compare_versions(previous, version) < 0:

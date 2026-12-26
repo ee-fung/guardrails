@@ -20,6 +20,10 @@ expect_changelog() {
 
 valid='# Changelog
 
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 ## [Unreleased]
 
 ### Added
@@ -67,6 +71,19 @@ expect_changelog 'releases must be newest first' fail "${valid/0.9.0/2.0.0}"
 expect_changelog 'unknown category' fail "${valid/\### Added/\### Other}"
 expect_changelog 'empty entry' fail "${valid/- next/- }"
 expect_changelog 'category without an entry' fail "${valid/- next/No list entry.}"
+expect_changelog 'missing standard preamble' fail '# Changelog
+
+## [Unreleased]'
+expect_changelog 'nonstandard preamble' fail "${valid/All notable changes to this project will be documented in this file./Old description.}"
+expect_changelog 'extra content before first H2' fail '# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+补充说明。
+
+## [Unreleased]'
 
 if [ ! -f CHANGELOG.md ]; then
     skip=1

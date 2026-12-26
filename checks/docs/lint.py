@@ -4,8 +4,10 @@ import re
 import sys
 
 CJK = r"\u3000-\u303f\u4e00-\u9fff\uff00-\uffef"
-PUNCT_END = "。！？：；"
+PUNCT_END = "。！？：；.?!"
 LIST_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+LINK_DEF_RE = re.compile(r"^\s*\[[^\]]+\]:\s+\S+")
+HTML_COMMENT_RE = re.compile(r"^\s*<!--.*-->\s*$")
 
 
 def rendered(line: str) -> str:
@@ -20,8 +22,6 @@ def rendered(line: str) -> str:
 
 
 def lint(path: str, readme: bool = True) -> list[str]:
-    if os.path.abspath(path) == os.path.abspath("CHANGELOG.md"):
-        return []
     lines = open(path, encoding="utf-8").read().splitlines()
     problems: list[str] = []
     repo = os.path.dirname(os.path.abspath(path))
@@ -50,7 +50,7 @@ def lint(path: str, readme: bool = True) -> list[str]:
 
     for i, line in prose:
         stripped = line.strip()
-        if not stripped:
+        if not stripped or LINK_DEF_RE.match(line) or HTML_COMMENT_RE.match(line):
             continue
         code = re.sub(r"`[^`]*`", "◎", line)
 
@@ -75,7 +75,7 @@ def lint(path: str, readme: bool = True) -> list[str]:
             problems.append(
                 f"{path}:{i}: R9 网址要包成 [文字]({m.group(0)[:24]}…)：`{stripped[:60]}`")
 
-        if '"' in code or "'" in code:
+        if ('"' in code or "'" in code) and re.search(rf"[{CJK}]", rendered(line)):
             problems.append(f"{path}:{i}: R11 引号用中文弯引号，不用英文直引号：`{stripped[:60]}`")
 
         for m in re.finditer(r"`([^`]*)`", line):

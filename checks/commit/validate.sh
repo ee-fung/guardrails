@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
+count_subject_chars() {
+    local count
+    count=$(printf '%s' "$1" | LC_ALL=C tr -d '\200-\277' | LC_ALL=C wc -c)
+    printf '%s' "${count// /}"
+}
+
 check_commit_message() {
     local subject=$1 body=$2
     local types='feat|fix|docs|style|refactor|perf|test|build|ci|revert|chore'
     local pattern="^($types)(\(.*\))?!?: ([ -~]*[^[:space:]][ -~]*)$"
     local max_length=72 length
-    # Drop UTF-8 continuation bytes so the count is characters in any locale.
-    length=$(printf '%s' "$subject" | LC_ALL=C tr -d '\200-\277' | LC_ALL=C wc -c)
-    length=${length// /}
+    length=$(count_subject_chars "$subject")
     if [ "$length" -gt "$max_length" ]; then
         printf 'commit-msg: 标题 %d 字符，超过 %d\n' "$length" "$max_length" >&2
         return 1

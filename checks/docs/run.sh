@@ -90,6 +90,10 @@ expect_docs '强调两侧的中英文空格被拦下' fail "$tmp/bold.md"
 expect_docs '紧贴语法的中文放过' pass "$tmp/tight.md" "$tmp/tight-link.md"
 expect_docs '代码块内的空格放过' pass "$tmp/fenced.md"
 expect_docs '子目录 README 按普通文档检查' pass "$tmp/nested/README.md"
+printf '<p align="center">\n  <img width="240" alt="标志" src="https://example.com/logo.png">\n</p>\n\n<h1 align="center">自检</h1>\n\n## 许可\n' > "$tmp/README.md"
+expect_docs '居中图片与 HTML 一级标题放过' pass "$tmp/README.md"
+printf '<h1 align="center"></h1>\n\n## 许可\n' > "$tmp/README.md"
+expect_docs '空 HTML 一级标题被拦下' fail "$tmp/README.md"
 expect_docs '空文档列表放过' pass
 
 printf '# summary pass=%d fail=%d skip=%d\n' "$pass" "$fail" "$skip"

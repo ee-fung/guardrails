@@ -8,6 +8,14 @@ PUNCT_END = "。！？：；.?!"
 LIST_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 LINK_DEF_RE = re.compile(r"^\s*\[[^\]]+\]:\s+\S+")
 HTML_COMMENT_RE = re.compile(r"^\s*<!--.*-->\s*$")
+HTML_H1_RE = re.compile(r"^\s*<h1\b[^>]*>(.*?)</h1>\s*$", re.IGNORECASE)
+
+
+def h1_text(line: str):
+    if line.startswith("# "):
+        return line[2:]
+    m = HTML_H1_RE.match(line)
+    return m.group(1) if m else None
 
 
 def rendered(line: str) -> str:
@@ -35,11 +43,11 @@ def lint(path: str, readme: bool = True) -> list[str]:
         if not in_fence:
             prose.append((i, line))
 
-    h1 = [(i, l) for i, l in prose if l.startswith("# ")]
+    h1 = [(i, h1_text(l)) for i, l in prose if h1_text(l) is not None]
     if readme:
         if not h1:
             problems.append(f"{path}: 缺少一级标题")
-        elif not h1[0][1][2:].strip():
+        elif not re.sub(r"<[^>]*>", "", h1[0][1]).strip():
             problems.append(f"{path}:{h1[0][0]}: R1 一级标题为空")
 
         h2 = [(i, l) for i, l in prose if l.startswith("## ")]
@@ -63,19 +71,21 @@ def lint(path: str, readme: bool = True) -> list[str]:
         if LIST_RE.match(line) and code.rstrip()[-1] in "。，；：,;:":
             problems.append(f"{path}:{i}: R6 列表项不应以标点结尾：`{stripped[:60]}`")
 
-        if (not stripped.startswith(("#", "-", "*", "+", ">", "|", "!"))
+        if (not stripped.startswith(("#", "-", "*", "+", ">", "|", "!", "<"))
                 and not LIST_RE.match(line)
                 and len(code.strip()) >= 20
                 and code.rstrip()[-1] not in PUNCT_END + ")）」"):
             problems.append(f"{path}:{i}: R7 段落应以标点结尾：`{stripped[:60]}`")
 
         linked = re.sub(r"\[[^\]]*\]\([^)]*\)", "◎", code)
+        linked = re.sub(r"<[^>]*>", "◎", linked)
         for m in re.finditer(r"https?://[^\s)\]<>\u3000-\u303f]+",
                              linked):
             problems.append(
                 f"{path}:{i}: R9 网址要包成 [文字]({m.group(0)[:24]}…)：`{stripped[:60]}`")
 
-        if ('"' in code or "'" in code) and re.search(rf"[{CJK}]", rendered(line)):
+        html_free = re.sub(r"<[^>]*>", "◎", code)
+        if ('"' in html_free or "'" in html_free) and re.search(rf"[{CJK}]", rendered(line)):
             problems.append(f"{path}:{i}: R11 引号用中文弯引号，不用英文直引号：`{stripped[:60]}`")
 
         for m in re.finditer(r"`([^`]*)`", line):

@@ -1,0 +1,12 @@
+[package]
+name = "guardrails"
+version = "0.1.0"
+edition = "2021"
+description = "个人自用 lint 规则与仓库检查工具"
+license = "MIT"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+gix = "0.68"
+regex = "1"
+tempfile = "3"
